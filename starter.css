@@ -1,7 +1,7 @@
 /* ==========================================================================
-   STARTER.CSS — a personal base stylesheet
+   STARTER.CSS - a personal base stylesheet
    --------------------------------------------------------------------------
-   1.  Design tokens (:root)       — change the look here
+   1.  Design tokens (:root) - change the look here
    2.  Dark theme tokens
    3.  Reset / normalize
    4.  Document & sectioning
@@ -9,9 +9,9 @@
    6.  Lists
    7.  Code & preformatted
    8.  Quotes, hr, address
-   9.  Media (img, video, figure, iframe, svg…)
+   9.  Media (img, video, figure, iframe, svg...)
    10. Tables
-   11. Forms (inputs, select, textarea, checkbox, radio, range, file…)
+   11. Forms (inputs, select, textarea, checkbox, radio, range, file...)
    12. Buttons
    13. Progress & meter
    14. Interactive (details, summary, dialog, popover)
@@ -148,7 +148,7 @@
   --font-heading:  var(--font-sans);
   --font-code:     var(--font-mono);
 
-  /* Type scale (1.25 — major third). Root = 16px */
+  /* Type scale (1.25 - major third). Root = 16px */
   --text-2xs:  0.6875rem; /* 11px */
   --text-xs:   0.75rem;   /* 12px */
   --text-sm:   0.875rem;  /* 14px */
@@ -305,7 +305,7 @@
   --focus-outline-offset: 2px;
   --opacity-disabled:     0.55;
 
-  /* Breakpoints (for reference — custom properties can't be used in @media):
+  /* Breakpoints (for reference - custom properties can't be used in @media):
      sm 576px · md 768px · lg 1024px · xl 1280px · 2xl 1536px */
 
   color-scheme: light;
@@ -483,7 +483,7 @@ body {
 :where(main, article, section, aside, header, footer, div, blockquote, figure, details, dialog, form, fieldset, li, dd, td, th) > * + * {
   margin-block-start: var(--flow-space);
 }
-/* …but not inside these layout-y things */
+/* ...but not inside these layout-y things */
 :where(.cluster, .grid, .row, nav, menu, .btn-group, .input-group, .nav) > * + * {
   margin-block-start: 0;
 }
@@ -715,7 +715,7 @@ blockquote + figcaption {
   padding: 0;
 }
 blockquote footer::before,
-blockquote + figcaption::before { content: "— "; }
+blockquote + figcaption::before { content: "- "; }
 
 hr {
   border: 0;
@@ -1129,7 +1129,7 @@ input[type="hidden"] { display: none; }
 :where(input, textarea)[readonly] { background-color: var(--color-bg-subtle); }
 fieldset:disabled { opacity: var(--opacity-disabled); }
 
-/* Validation — only after user interaction (:user-invalid) */
+/* Validation - only after user interaction (:user-invalid) */
 :where(input, select, textarea):user-invalid,
 :where(input, select, textarea)[aria-invalid="true"] {
   border-color: var(--color-danger);
@@ -1604,7 +1604,7 @@ a.tag:hover { border-color: var(--color-primary); color: var(--color-primary); }
 .nav-tabs a:hover { background: none; border-bottom-color: var(--color-border-strong); }
 .nav-tabs a[aria-current="page"], .nav-tabs a.active { background: none; border-bottom-color: var(--color-primary); }
 
-/* Breadcrumb: <nav aria-label="Breadcrumb"><ol class="breadcrumb">… */
+/* Breadcrumb: <nav aria-label="Breadcrumb"><ol class="breadcrumb">... */
 .breadcrumb { gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
 .breadcrumb li + li::before { content: "/"; margin-inline-end: var(--space-2); color: var(--color-text-subtle); }
 .breadcrumb a { color: var(--color-text-muted); }
@@ -1726,7 +1726,7 @@ a.tag:hover { border-color: var(--color-primary); color: var(--color-primary); }
 .shadow-xl  { box-shadow: var(--shadow-xl); }
 .shadow-none { box-shadow: none; }
 
-/* Spacing (margin / padding) — a compact, useful subset */
+/* Spacing (margin / padding) - a compact, useful subset */
 .m-0  { margin: 0 !important; }
 .mt-0 { margin-block-start: 0 !important; }
 .mt-2 { margin-block-start: var(--space-2) !important; }
