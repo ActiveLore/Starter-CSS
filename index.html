@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starter CSS - Kitchen Sink</title>
+  <meta name="description" content="Every HTML element styled with starter.css">
+  <link rel="stylesheet" href="starter.css">
+  <style>
+    /* Demo-page-only styles (not part of starter.css) */
+    .swatch { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-xs); }
+    .swatch > * + * { margin: 0; }
+    .swatch i { display: block; height: 3rem; border-radius: var(--radius-md); border: var(--border); }
+    .swatch code { background: none; padding: 0; color: var(--color-text-muted); }
+    .demo-box { display: grid; place-items: center; height: 5rem; background: var(--color-surface); border-radius: var(--radius-lg); font-size: var(--text-xs); color: var(--color-text-muted); }
+    .toc a { font-size: var(--text-sm); }
+    .section-title { padding-bottom: var(--space-2); border-bottom: var(--border); }
+
+    /* Color editor */
+    .picker-grid { --grid-min: 13rem; --grid-gap: var(--space-2); }
+    .picker {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 2px var(--space-2);
+      align-items: center;
+      padding: var(--space-2);
+      border: var(--border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .picker > * { margin: 0; }
+    .picker input[type="color"] { grid-row: span 2; width: 2.5rem; height: 2.5rem; }
+    .picker code { background: none; padding: 0; color: var(--color-text); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .picker input.hex { min-height: 1.625rem; padding: 0.125rem 0.375rem; font-family: var(--font-mono); font-size: var(--text-xs); box-shadow: none; }
+    .picker.changed { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+    .picker-family { margin-block-start: var(--space-6) !important; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: var(--tracking-wider); color: var(--color-text-muted); }
+    .font-card { display: flex; flex-direction: column; gap: var(--space-2); }
+    .font-card > * { margin: 0 !important; }
+    .font-preview { min-height: 4.5rem; padding: var(--space-3); background: var(--color-bg-subtle); border-radius: var(--radius-md); color: var(--color-heading); overflow-wrap: anywhere; }
+    #css-dialog { --dialog-width: 60rem; }
+    #css-dialog > :is(header, footer) > * { margin: 0; }
+    #css-output { height: 55vh; field-sizing: fixed; resize: vertical; white-space: pre; font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--leading-snug); }
+    .btn-group [aria-pressed="false"] { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="container cluster cluster-between">
+      <strong class="text-lg">starter<span class="text-primary">.css</span></strong>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="#tokens" aria-current="page">Tokens</a></li>
+          <li><a href="#typography">Typography</a></li>
+          <li><a href="#forms">Forms</a></li>
+          <li><a href="#tables">Tables</a></li>
+          <li><a href="#components">Components</a></li>
+          <li><button class="btn-sm" id="generate-css" type="button">Generate CSS</button></li>
+          <li><button class="btn-neutral btn-sm" id="theme-toggle" type="button">Toggle theme</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+
+    <hgroup>
+      <h1>Kitchen sink</h1>
+      <p>Every HTML element, styled by <code>starter.css</code>. Change the look by editing the <code>:root</code> tokens.</p>
+    </hgroup>
+
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Docs</a></li>
+        <li><span aria-current="page">Kitchen sink</span></li>
+      </ol>
+    </nav>
+
+    <!-- ============ TOKENS ============ -->
+    <section id="tokens">
+      <h2 class="section-title">Design tokens</h2>
+
+      <h3>Fonts</h3>
+      <div class="cluster cluster-between">
+        <p class="text-sm text-muted">
+          Choose fonts for body text, headings and code. Google Fonts load when you pick them,
+          and “Generate CSS” adds the matching <code>@import</code>.
+        </p>
+        <button type="button" class="btn-neutral btn-sm" id="reset-fonts">Reset fonts</button>
+      </div>
+      <div class="cluster" id="font-pairings">
+        <span class="text-sm text-muted">Popular pairings:</span>
+      </div>
+      <div class="grid" style="--grid-min: 18rem" id="font-pickers"></div>
+
+      <h3>Colors</h3>
+      <div class="cluster cluster-between">
+        <p class="text-sm text-muted">
+          Pick a color to update the whole page live. You are editing the
+          <strong id="editing-mode">light</strong> theme; switch with “Toggle theme” to edit dark.
+          Changed tokens get a blue outline. Edits are kept in this browser until you reset them.
+        </p>
+        <div class="cluster">
+          <button type="button" class="btn-neutral btn-sm" id="reset-colors">Reset colors</button>
+          <button type="button" class="btn-sm" id="generate-css-2">Generate CSS</button>
+        </div>
+      </div>
+
+      <h4>Semantic colors</h4>
+      <p class="text-sm text-muted">What components use. Many of these point to a palette color, so changing the palette also changes them unless you set them directly.</p>
+      <div class="grid picker-grid" id="semantic-pickers"></div>
+
+      <h4>Palette</h4>
+      <div id="palette-pickers"></div>
+
+      <h3>Primary scale</h3>
+      <div class="grid" style="--grid-min: 4.5rem; --grid-gap: var(--space-2)">
+        <div class="swatch"><i style="background:var(--color-primary-50)"></i><code>50</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-100)"></i><code>100</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-200)"></i><code>200</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-300)"></i><code>300</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-400)"></i><code>400</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-500)"></i><code>500</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-600)"></i><code>600</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-700)"></i><code>700</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-800)"></i><code>800</code></div>
+        <div class="swatch"><i style="background:var(--color-primary-900)"></i><code>900</code></div>
+      </div>
+
+      <h3>Shadows</h3>
+      <div class="grid bg-subtle p-6 rounded-lg" style="--grid-min: 8rem">
+        <div class="demo-box shadow-xs">--shadow-xs</div>
+        <div class="demo-box shadow-sm">--shadow-sm</div>
+        <div class="demo-box shadow-md">--shadow-md</div>
+        <div class="demo-box shadow-lg">--shadow-lg</div>
+        <div class="demo-box shadow-xl">--shadow-xl</div>
+        <div class="demo-box" style="box-shadow:var(--shadow-2xl)">--shadow-2xl</div>
+      </div>
+
+      <h3>Radii</h3>
+      <div class="grid" style="--grid-min: 6rem">
+        <div class="demo-box border rounded-sm">sm</div>
+        <div class="demo-box border rounded">md</div>
+        <div class="demo-box border rounded-lg">lg</div>
+        <div class="demo-box border rounded-xl">xl</div>
+        <div class="demo-box border" style="border-radius:var(--radius-2xl)">2xl</div>
+        <div class="demo-box border rounded-full">full</div>
+      </div>
+
+      <h3>Spacing scale</h3>
+      <div class="stack stack-sm">
+        <div class="cluster"><code class="nowrap" style="width:6rem">--space-1</code><span class="bg-primary" style="width:var(--space-1);height:1rem"></span></div>
+        <div class="cluster"><code class="nowrap" style="width:6rem">--space-2</code><span class="bg-primary" style="width:var(--space-2);height:1rem"></span></div>
+        <div class="cluster"><code class="nowrap" style="width:6rem">--space-4</code><span class="bg-primary" style="width:var(--space-4);height:1rem"></span></div>
+        <div class="cluster"><code class="nowrap" style="width:6rem">--space-8</code><span class="bg-primary" style="width:var(--space-8);height:1rem"></span></div>
+        <div class="cluster"><code class="nowrap" style="width:6rem">--space-16</code><span class="bg-primary" style="width:var(--space-16);height:1rem"></span></div>
+        <div class="cluster"><code class="nowrap" style="width:6rem">--space-24</code><span class="bg-primary" style="width:var(--space-24);height:1rem"></span></div>
+      </div>
+    </section>
+
+    <!-- ============ TYPOGRAPHY ============ -->
+    <section id="typography">
+      <h2 class="section-title">Typography</h2>
+
+      <h1>Heading 1 - The quick brown fox</h1>
+      <h2>Heading 2 - The quick brown fox</h2>
+      <h3>Heading 3 - The quick brown fox</h3>
+      <h4>Heading 4 - The quick brown fox</h4>
+      <h5>Heading 5 - The quick brown fox</h5>
+      <h6>Heading 6 - The quick brown fox</h6>
+
+      <p class="lead">This is a lead paragraph (<code>.lead</code>). Use it for introductions right below a page title.</p>
+
+      <p>
+        This is a regular paragraph with a <a href="#">normal link</a>, <strong>strong text</strong>, <b>bold text</b>,
+        <em>emphasised text</em>, <i>italic text</i>, <small>small text</small>, <mark>highlighted text</mark>,
+        <del>deleted text</del>, <ins>inserted text</ins>, <s>struck text</s>, <u>unarticulated (spelling)</u>,
+        H<sub>2</sub>O, E = mc<sup>2</sup>, an <abbr title="HyperText Markup Language">HTML</abbr> abbreviation,
+        a <cite>Citation Title</cite>, a <dfn>definition</dfn>, a <q>short inline quote</q>, the variable <var>x</var>,
+        inline <code>code()</code>, keyboard <kbd><kbd>Ctrl</kbd> + <kbd>C</kbd></kbd>, sample output <samp>File not found.</samp>,
+        a date <time datetime="2026-12-06">6 December 2026</time>, a value <data value="42">forty-two</data>,
+        bidi <bdi>إيان</bdi>, <bdo dir="rtl">reversed</bdo>, ruby <ruby>漢<rp>(</rp><rt>kan</rt><rp>)</rp>字<rp>(</rp><rt>ji</rt><rp>)</rp></ruby>,
+        and a long word with a break oppor<wbr>tunity.
+      </p>
+
+      <p class="text-muted">A muted paragraph. <span class="text-success">Success</span>, <span class="text-warning">warning</span>, <span class="text-danger">danger</span>, <span class="text-info">info</span>.</p>
+
+      <h3>Blockquote</h3>
+      <figure>
+        <blockquote cite="https://example.com">
+          <p>Design is not just what it looks like and feels like. Design is how it works.</p>
+        </blockquote>
+        <figcaption>Steve Jobs, <cite>The New York Times</cite></figcaption>
+      </figure>
+
+      <blockquote>
+        <p>A blockquote with a footer inside.</p>
+        <footer>Someone famous</footer>
+      </blockquote>
+
+      <h3>Preformatted &amp; code</h3>
+<pre><code>:root {
+  --color-primary: #2f66f0;
+  --radius: 6px;
+}
+
+.card {
+  padding: var(--pad-card);
+  box-shadow: var(--shadow-card);
+}</code></pre>
+
+      <h3>Address</h3>
+      <address>
+        Jane Doe<br>
+        123 Example Street<br>
+        1000 AB Somewhere<br>
+        <a href="mailto:jane@example.com">jane@example.com</a>
+      </address>
+
+      <hr>
+
+      <aside>
+        <strong>Aside:</strong> the <code>&lt;aside&gt;</code> element is styled as a side note with an accent border.
+      </aside>
+    </section>
+
+    <!-- ============ LISTS ============ -->
+    <section id="lists">
+      <h2 class="section-title">Lists</h2>
+      <div class="grid">
+        <div>
+          <h4>Unordered</h4>
+          <ul>
+            <li>First item</li>
+            <li>Second item
+              <ul>
+                <li>Nested item</li>
+                <li>Nested item
+                  <ul><li>Deeper item</li></ul>
+                </li>
+              </ul>
+            </li>
+            <li>Third item</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Ordered</h4>
+          <ol>
+            <li>Step one</li>
+            <li>Step two
+              <ol>
+                <li>Sub-step a</li>
+                <li>Sub-step b
+                  <ol><li>Roman i</li></ol>
+                </li>
+              </ol>
+            </li>
+            <li>Step three</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Description</h4>
+          <dl>
+            <dt>Term</dt>
+            <dd>Description of the term.</dd>
+            <dt>Another term</dt>
+            <dd>Its description.</dd>
+          </dl>
+        </div>
+        <div>
+          <h4>Description grid</h4>
+          <dl class="dl-grid">
+            <dt>Name</dt><dd>starter.css</dd>
+            <dt>Version</dt><dd>1.0.0</dd>
+            <dt>License</dt><dd>MIT</dd>
+          </dl>
+        </div>
+      </div>
+
+      <h4>Menu &amp; inline list</h4>
+      <menu>
+        <li><button class="btn-sm">Copy</button></li>
+        <li><button class="btn-sm btn-neutral">Paste</button></li>
+        <li><button class="btn-sm btn-ghost">Cut</button></li>
+      </menu>
+      <ul class="list-inline">
+        <li>Inline</li><li>list</li><li>items</li>
+      </ul>
+    </section>
+
+    <!-- ============ MEDIA ============ -->
+    <section id="media">
+      <h2 class="section-title">Media</h2>
+      <div class="grid">
+        <figure>
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f66f0'/%3E%3Cstop offset='1' stop-color='%237c4dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='400' fill='url(%23g)'/%3E%3Ccircle cx='450' cy='110' r='60' fill='%23ffffff' opacity='.25'/%3E%3Cpath d='M0 330 L180 190 L300 290 L420 210 L600 340 V400 H0Z' fill='%23ffffff' opacity='.3'/%3E%3C/svg%3E" alt="Placeholder landscape" width="600" height="400">
+          <figcaption>&lt;figure&gt; with &lt;img&gt; and &lt;figcaption&gt;</figcaption>
+        </figure>
+
+        <figure>
+          <picture>
+            <source media="(min-width: 2000px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%2317b26a'/%3E%3C/svg%3E">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23ff8a1f'/%3E%3Ctext x='300' y='215' font-family='sans-serif' font-size='40' text-anchor='middle' fill='white'%3E%26lt;picture%26gt;%3C/text%3E%3C/svg%3E" alt="Picture element example" width="600" height="400">
+          </picture>
+          <figcaption>&lt;picture&gt; with &lt;source&gt;</figcaption>
+        </figure>
+
+        <figure>
+          <canvas id="demo-canvas" width="600" height="400" style="width:100%;height:auto;border-radius:var(--radius-lg)"></canvas>
+          <figcaption>&lt;canvas&gt;</figcaption>
+        </figure>
+
+        <figure>
+          <svg viewBox="0 0 600 400" role="img" aria-label="Inline SVG" style="border-radius:var(--radius-lg);background:var(--color-bg-muted)">
+            <circle cx="300" cy="200" r="120" fill="var(--color-primary)" opacity=".8"/>
+            <rect x="120" y="140" width="140" height="140" rx="20" fill="var(--color-accent)" opacity=".8"/>
+          </svg>
+          <figcaption>Inline &lt;svg&gt;</figcaption>
+        </figure>
+      </div>
+
+      <div class="grid mt-8">
+        <figure>
+          <video controls poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%23101828'/%3E%3C/svg%3E">
+            <track kind="captions" srclang="en" label="English">
+            Your browser does not support video.
+          </video>
+          <figcaption>&lt;video&gt; (no source attached)</figcaption>
+        </figure>
+        <figure>
+          <iframe class="video" title="Example iframe" srcdoc="<body style='margin:0;display:grid;place-items:center;height:100vh;font-family:system-ui;background:#eef4ff;color:#1a3fa8'><p>&lt;iframe&gt; content</p></body>"></iframe>
+          <figcaption>&lt;iframe&gt; with 16:9 ratio</figcaption>
+        </figure>
+      </div>
+
+      <h4>Audio</h4>
+      <audio controls>Your browser does not support audio.</audio>
+
+      <h4>Image variants</h4>
+      <div class="cluster">
+        <img class="circle" style="width:4rem" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%237c4dff'/%3E%3C/svg%3E" alt="Circle image">
+        <span class="avatar">AB</span>
+        <span class="avatar" style="--avatar-size:3rem">CD</span>
+        <span class="avatar" style="--avatar-size:2rem">E</span>
+      </div>
+    </section>
+
+    <!-- ============ TABLES ============ -->
+    <section id="tables">
+      <h2 class="section-title">Tables</h2>
+
+      <div class="table-wrap">
+        <table class="table-striped table-hover">
+          <caption>Table with <code>.table-wrap .table-striped .table-hover</code>, thead, tbody, tfoot &amp; caption.</caption>
+          <colgroup>
+            <col>
+            <col>
+            <col class="highlight">
+            <col>
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="num">Price</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Keyboard</th><td>Hardware</td><td class="num">€ 89.00</td><td><span class="badge badge-success">In stock</span></td></tr>
+            <tr><th scope="row">Mouse</th><td>Hardware</td><td class="num">€ 39.50</td><td><span class="badge badge-warning">Low</span></td></tr>
+            <tr><th scope="row">Monitor</th><td>Display</td><td class="num">€ 329.00</td><td><span class="badge badge-danger">Sold out</span></td></tr>
+            <tr><th scope="row">Cable</th><td>Accessory</td><td class="num">€ 9.95</td><td><span class="badge badge-neutral">Archived</span></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="2">Total</th><td class="num">€ 467.45</td><td></td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <h4>Bordered &amp; compact</h4>
+      <table class="table-bordered table-compact">
+        <thead><tr><th>A</th><th>B</th><th>C</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>2</td><td>3</td></tr>
+          <tr><td>4</td><td>5</td><td>6</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ FORMS ============ -->
+    <section id="forms">
+      <h2 class="section-title">Forms</h2>
+
+      <form action="#" onsubmit="event.preventDefault()">
+        <fieldset>
+          <legend>Text inputs</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="f-text">Text</label>
+              <input id="f-text" type="text" placeholder="Your name" required>
+              <small class="hint">Required - shows a red asterisk automatically.</small>
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" type="email" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="f-pass">Password</label>
+              <input id="f-pass" type="password" value="secret123">
+            </div>
+            <div class="field">
+              <label for="f-search">Search</label>
+              <input id="f-search" type="search" placeholder="Search…">
+            </div>
+            <div class="field">
+              <label for="f-tel">Telephone</label>
+              <input id="f-tel" type="tel" placeholder="+31 6 1234 5678">
+            </div>
+            <div class="field">
+              <label for="f-url">URL</label>
+              <input id="f-url" type="url" placeholder="https://">
+            </div>
+            <div class="field">
+              <label for="f-num">Number</label>
+              <input id="f-num" type="number" value="42" min="0" max="100">
+            </div>
+            <div class="field">
+              <label for="f-list">With datalist</label>
+              <input id="f-list" list="browsers" placeholder="Pick a browser">
+              <datalist id="browsers">
+                <option value="Firefox"></option>
+                <option value="Chrome"></option>
+                <option value="Safari"></option>
+                <option value="Edge"></option>
+              </datalist>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Date &amp; time</legend>
+          <div class="grid">
+            <div class="field"><label for="f-date">Date</label><input id="f-date" type="date"></div>
+            <div class="field"><label for="f-time">Time</label><input id="f-time" type="time"></div>
+            <div class="field"><label for="f-dt">Date &amp; time</label><input id="f-dt" type="datetime-local"></div>
+            <div class="field"><label for="f-month">Month</label><input id="f-month" type="month"></div>
+            <div class="field"><label for="f-week">Week</label><input id="f-week" type="week"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Select &amp; textarea</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="f-select">Select</label>
+              <select id="f-select">
+                <option>Choose an option</option>
+                <optgroup label="Fruit">
+                  <option>Apple</option>
+                  <option>Banana</option>
+                </optgroup>
+                <optgroup label="Vegetables">
+                  <option>Carrot</option>
+                  <option disabled>Potato (disabled)</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-multi">Multiple select</label>
+              <select id="f-multi" multiple>
+                <option selected>Red</option>
+                <option>Green</option>
+                <option selected>Blue</option>
+                <option>Yellow</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-textarea">Textarea</label>
+            <textarea id="f-textarea" placeholder="Write something…"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Choices</legend>
+          <div class="grid">
+            <div class="stack stack-sm">
+              <label><input type="checkbox" checked> Checkbox checked</label>
+              <label><input type="checkbox"> Checkbox</label>
+              <label><input type="checkbox" id="indeterminate"> Indeterminate</label>
+              <label><input type="checkbox" disabled> Disabled</label>
+            </div>
+            <div class="stack stack-sm">
+              <label><input type="radio" name="r" checked> Radio one</label>
+              <label><input type="radio" name="r"> Radio two</label>
+              <label><input type="radio" name="r" disabled> Radio disabled</label>
+            </div>
+            <div class="stack stack-sm">
+              <label><input type="checkbox" role="switch" checked> Switch on</label>
+              <label><input type="checkbox" role="switch"> Switch off</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Range, color, file, output</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="f-range">Range: <output id="range-out" for="f-range">60</output></label>
+              <input id="f-range" type="range" min="0" max="100" value="60" oninput="document.getElementById('range-out').value=this.value">
+            </div>
+            <div class="field">
+              <label for="f-color">Color</label>
+              <input id="f-color" type="color" value="#2f66f0">
+            </div>
+            <div class="field">
+              <label for="f-file">File</label>
+              <input id="f-file" type="file" multiple>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>States, sizes &amp; groups</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="f-dis">Disabled</label>
+              <input id="f-dis" type="text" value="Can't touch this" disabled>
+            </div>
+            <div class="field">
+              <label for="f-ro">Readonly</label>
+              <input id="f-ro" type="text" value="Read only" readonly>
+            </div>
+            <div class="field">
+              <label for="f-inv">Invalid</label>
+              <input id="f-inv" type="email" value="not-an-email" aria-invalid="true">
+              <small class="error-text">Please enter a valid email address.</small>
+            </div>
+            <div class="field">
+              <label for="f-val">Valid</label>
+              <input id="f-val" type="email" value="me@example.com" aria-invalid="false">
+            </div>
+            <div class="field">
+              <label for="f-sm">Small input</label>
+              <input id="f-sm" class="input-sm" type="text" placeholder=".input-sm">
+            </div>
+            <div class="field">
+              <label for="f-lg">Large input</label>
+              <input id="f-lg" class="input-lg" type="text" placeholder=".input-lg">
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-group">Input group</label>
+            <div class="input-group">
+              <span>https://</span>
+              <input id="f-group" type="text" placeholder="example.com">
+              <button type="button">Go</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="cluster">
+          <input type="submit" value="Submit">
+          <input type="reset" value="Reset">
+          <input type="button" value="Input button" class="btn-neutral">
+          <button type="button" class="btn-ghost">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ BUTTONS ============ -->
+    <section id="buttons">
+      <h2 class="section-title">Buttons</h2>
+      <div class="stack">
+        <div class="cluster">
+          <button>Primary</button>
+          <button class="btn-secondary">Secondary</button>
+          <button class="btn-success">Success</button>
+          <button class="btn-warning">Warning</button>
+          <button class="btn-danger">Danger</button>
+          <button class="btn-outline">Outline</button>
+          <button class="btn-neutral">Neutral</button>
+          <button class="btn-ghost">Ghost</button>
+          <button class="btn-link">Link</button>
+          <button disabled>Disabled</button>
+        </div>
+        <div class="cluster">
+          <button class="btn-sm">Small</button>
+          <button>Default</button>
+          <button class="btn-lg">Large</button>
+          <button class="btn-pill">Pill</button>
+          <button class="btn-icon" aria-label="Add">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4a1 1 0 011 1v4h4a1 1 0 110 2h-4v4a1 1 0 11-2 0v-4H5a1 1 0 110-2h4V5a1 1 0 011-1z"/></svg>
+          </button>
+          <button><span class="spinner" aria-hidden="true"></span> Loading</button>
+          <a class="btn" href="#">Link as button</a>
+        </div>
+        <div class="btn-group">
+          <button class="btn-neutral">Left</button>
+          <button class="btn-neutral">Middle</button>
+          <button class="btn-neutral">Right</button>
+        </div>
+        <button class="btn-block">Block button</button>
+      </div>
+    </section>
+
+    <!-- ============ PROGRESS ============ -->
+    <section id="progress">
+      <h2 class="section-title">Progress &amp; meter</h2>
+      <div class="stack">
+        <label for="p1">Progress 70%</label>
+        <progress id="p1" value="70" max="100">70%</progress>
+        <label for="p2">Indeterminate progress</label>
+        <progress id="p2">Loading…</progress>
+        <label for="m1">Meter - optimum</label>
+        <meter id="m1" min="0" max="100" low="30" high="70" optimum="80" value="85"></meter>
+        <label for="m2">Meter - suboptimal</label>
+        <meter id="m2" min="0" max="100" low="30" high="70" optimum="80" value="50"></meter>
+        <label for="m3">Meter - bad</label>
+        <meter id="m3" min="0" max="100" low="30" high="70" optimum="80" value="15"></meter>
+      </div>
+    </section>
+
+    <!-- ============ INTERACTIVE ============ -->
+    <section id="interactive">
+      <h2 class="section-title">Details, dialog &amp; popover</h2>
+
+      <details open>
+        <summary>What is starter.css?</summary>
+        <p>A personal base stylesheet that styles every HTML element using design tokens.</p>
+      </details>
+      <details>
+        <summary>How do I change the colors?</summary>
+        <p>Edit the <code>--color-*</code> variables in the <code>:root</code> block at the top of the file.</p>
+      </details>
+      <details>
+        <summary>Does it support dark mode?</summary>
+        <p>Yes - automatically via <code>prefers-color-scheme</code>, or force it with <code>&lt;html data-theme="dark"&gt;</code>.</p>
+      </details>
+
+      <div class="cluster mt-8">
+        <button type="button" onclick="document.getElementById('demo-dialog').showModal()">Open dialog</button>
+        <button type="button" class="btn-neutral" popovertarget="demo-popover">Toggle popover</button>
+        <span data-tooltip="I'm a tooltip!" tabindex="0" class="tag">Hover for tooltip</span>
+      </div>
+
+      <div id="demo-popover" popover>
+        <strong>Popover</strong>
+        <p class="text-sm text-muted mt-2">Native <code>[popover]</code> element. Click outside to close.</p>
+      </div>
+
+      <dialog id="demo-dialog" aria-labelledby="dialog-title">
+        <form method="dialog" class="stack">
+          <header>
+            <h3 id="dialog-title">Dialog title</h3>
+            <button class="btn-ghost btn-icon" value="cancel" aria-label="Close">✕</button>
+          </header>
+          <p>This is a native <code>&lt;dialog&gt;</code> with a blurred <code>::backdrop</code>.</p>
+          <div class="field">
+            <label for="d-name">Name</label>
+            <input id="d-name" type="text">
+          </div>
+          <footer class="cluster">
+            <button class="btn-neutral" value="cancel">Cancel</button>
+            <button value="ok">Confirm</button>
+          </footer>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- ============ COMPONENTS ============ -->
+    <section id="components">
+      <h2 class="section-title">Components</h2>
+
+      <h3>Cards</h3>
+      <div class="grid">
+        <article class="card">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300'%3E%3Crect width='600' height='300' fill='%232f66f0'/%3E%3C/svg%3E" alt="">
+          <h3 class="card-title">Card with image</h3>
+          <p class="text-muted">An <code>&lt;article class="card"&gt;</code> with a full-bleed image on top.</p>
+          <div class="card-footer cluster cluster-between">
+            <span class="badge">New</span>
+            <a href="#">Read more →</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Simple card</h3>
+          <p class="text-muted">Padding, radius and shadow all come from tokens.</p>
+          <button class="btn-outline btn-sm">Action</button>
+        </article>
+        <a class="card" href="#">
+          <h3 class="card-title">Link card</h3>
+          <p class="text-muted">The whole card is a link and lifts on hover.</p>
+        </a>
+      </div>
+
+      <h3>Alerts</h3>
+      <div class="stack stack-sm">
+        <div class="alert alert-info" role="status"><strong>Info.</strong> Something you should know.</div>
+        <div class="alert alert-success" role="status"><strong>Success!</strong> Your changes have been saved.</div>
+        <div class="alert alert-warning" role="alert"><strong>Warning.</strong> Your trial ends in 3 days.</div>
+        <div class="alert alert-danger" role="alert"><strong>Error.</strong> Something went wrong.</div>
+      </div>
+
+      <h3>Badges &amp; tags</h3>
+      <div class="cluster">
+        <span class="badge">Primary</span>
+        <span class="badge badge-success">Success</span>
+        <span class="badge badge-warning">Warning</span>
+        <span class="badge badge-danger">Danger</span>
+        <span class="badge badge-info">Info</span>
+        <span class="badge badge-neutral">Neutral</span>
+        <span class="badge badge-solid">Solid</span>
+        <a class="tag" href="#">#css</a>
+        <a class="tag" href="#">#html</a>
+      </div>
+
+      <h3>Navigation</h3>
+      <div class="stack">
+        <nav class="nav" aria-label="Pills">
+          <a href="#" aria-current="page">Overview</a>
+          <a href="#">Settings</a>
+          <a href="#">Billing</a>
+        </nav>
+        <nav class="nav nav-tabs" aria-label="Tabs">
+          <a href="#" aria-current="page">Profile</a>
+          <a href="#">Account</a>
+          <a href="#">Notifications</a>
+        </nav>
+        <nav aria-label="Pagination">
+          <ul class="pagination">
+            <li><a href="#">‹</a></li>
+            <li><a href="#">1</a></li>
+            <li><span aria-current="page">2</span></li>
+            <li><a href="#">3</a></li>
+            <li><a href="#">›</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <h3>Layout: sidebar</h3>
+      <div class="with-sidebar">
+        <aside>
+          <strong>Sidebar</strong>
+          <p>Uses <code>--sidebar-width</code>.</p>
+        </aside>
+        <div class="bg-subtle p-6 rounded-lg">Main content area - collapses under 768px.</div>
+      </div>
+    </section>
+
+    <!-- ============ MISC ============ -->
+    <section id="misc">
+      <h2 class="section-title">Other elements</h2>
+      <search>
+        <form class="input-group" role="search" onsubmit="event.preventDefault()">
+          <input type="search" aria-label="Search the site" placeholder="&lt;search&gt; element with input group">
+          <button>Search</button>
+        </form>
+      </search>
+      <p>Embed / object elements are styled as block, max-width 100%:</p>
+      <object data="data:text/html,%3Cp style='font-family:sans-serif;color:%23667085'%3E&lt;object&gt; content%3C/p%3E" type="text/html" style="width:100%;height:3rem" aria-label="Object example"></object>
+      <noscript><div class="alert alert-warning">JavaScript is disabled - the theme toggle and dialog won't work.</div></noscript>
+      <template id="tpl"><p>Templates are never rendered.</p></template>
+      <p hidden>This paragraph is hidden.</p>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="container cluster cluster-between">
+      <p>© 2026 starter.css - built on design tokens.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="#tokens">Tokens</a></li>
+          <li><a href="#forms">Forms</a></li>
+          <li><a href="#">Back to top ↑</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle (light ⇄ dark), remembered in localStorage
+    const root = document.documentElement;
+    const saved = localStorage.getItem('theme');
+    if (saved) root.dataset.theme = saved;
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const isDark = root.dataset.theme
+        ? root.dataset.theme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = isDark ? 'light' : 'dark';
+      localStorage.setItem('theme', root.dataset.theme);
+    });
+
+    // Indeterminate checkbox demo
+    document.getElementById('indeterminate').indeterminate = true;
+
+    // Canvas demo
+    const c = document.getElementById('demo-canvas');
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 600, 400);
+    g.addColorStop(0, '#17b26a'); g.addColorStop(1, '#0ba5ec');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 400);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.font = 'bold 40px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('<canvas>', 300, 215);
+  </script>
+
+  <!-- ============ GENERATED CSS DIALOG ============ -->
+  <dialog id="css-dialog" aria-labelledby="css-dialog-title">
+    <header>
+      <h3 id="css-dialog-title">Generated CSS</h3>
+      <button type="button" class="btn-ghost btn-icon" data-close aria-label="Close">✕</button>
+    </header>
+    <div class="btn-group" role="group" aria-label="Output">
+      <button type="button" class="btn-sm" data-view="full" aria-pressed="true">Full stylesheet</button>
+      <button type="button" class="btn-sm" data-view="changes" aria-pressed="false">Changed tokens only</button>
+    </div>
+    <p id="css-note" class="text-sm text-muted"></p>
+    <textarea id="css-output" readonly spellcheck="false" aria-label="Generated CSS"></textarea>
+    <footer class="cluster">
+      <span id="copy-status" class="text-sm text-success" role="status"></span>
+      <button type="button" class="btn-neutral" data-close>Close</button>
+      <button type="button" class="btn-neutral" id="download-css">Download</button>
+      <button type="button" id="copy-css">Copy to clipboard</button>
+    </footer>
+  </dialog>
+
+  <script>
+  /* ==========================================================================
+     Live color editor + CSS generator (demo page only)
+     ========================================================================== */
+  (() => {
+    const html = document.documentElement;
+    const STORAGE_KEY = 'starter-css-color-edits';
+    const CSS_LINK = document.querySelector('link[rel="stylesheet"][href*="starter"]');
+
+    // Used when the stylesheet's text can't be read (e.g. opened via file://)
+    const FALLBACK_NAMES = `--color-primary-50 --color-primary-100 --color-primary-200 --color-primary-300 --color-primary-400 --color-primary-500 --color-primary-600 --color-primary-700 --color-primary-800 --color-primary-900 --color-secondary-100 --color-secondary-500 --color-secondary-700 --color-accent-100 --color-accent-500 --color-accent-700 --color-gray-0 --color-gray-50 --color-gray-100 --color-gray-200 --color-gray-300 --color-gray-400 --color-gray-500 --color-gray-600 --color-gray-700 --color-gray-800 --color-gray-900 --color-gray-950 --color-success-100 --color-success-500 --color-success-700 --color-warning-100 --color-warning-500 --color-warning-700 --color-danger-100 --color-danger-500 --color-danger-700 --color-info-100 --color-info-500 --color-info-700 --color-bg --color-bg-subtle --color-bg-muted --color-surface --color-surface-raised --color-overlay --color-text --color-text-muted --color-text-subtle --color-text-inverse --color-heading --color-border --color-border-strong --color-primary --color-primary-hover --color-primary-active --color-primary-soft --color-on-primary --color-secondary --color-secondary-hover --color-on-secondary --color-accent --color-link --color-link-hover --color-link-visited --color-success --color-warning --color-danger --color-info --color-mark-bg --color-mark-text --color-selection-bg --color-selection-text --color-focus-ring --color-code-bg --color-code-text --color-pre-bg --color-pre-text --color-kbd-bg --color-kbd-text --color-table-header-bg --color-table-stripe --color-table-hover --color-input-bg --color-input-border --color-input-text --color-placeholder --color-disabled-bg --color-disabled-text`.split(/\s+/);
+
+    let edits = { light: {}, dark: {} };
+    try { edits = { light: {}, dark: {}, ...JSON.parse(localStorage.getItem(STORAGE_KEY)) }; } catch {}
+    let sourceCss = null;   // full text of starter.css, if readable
+    let view = 'full';
+
+    const overrideStyle = document.createElement('style');
+    overrideStyle.id = 'live-color-overrides';
+    document.head.appendChild(overrideStyle);
+
+    const isDark = () => html.dataset.theme
+      ? html.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches;
+    const mode = () => (isDark() ? 'dark' : 'light');
+
+    /* ---------- Color helpers ---------- */
+    const probe = document.createElement('span');
+    probe.hidden = true;
+    document.body.appendChild(probe);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 1;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    const hex2 = n => Math.round(n).toString(16).padStart(2, '0');
+    const SKIP = /^(inherit|initial|unset|revert|currentcolor|transparent|)$/i;
+
+    function parseColor(str) {
+      const m = str.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)/i);
+      if (m) {
+        let a = m[4] === undefined ? 1 : parseFloat(m[4]);
+        if (m[5]) a /= 100;
+        return { hex: '#' + hex2(m[1]) + hex2(m[2]) + hex2(m[3]), a };
+      }
+      if (/^#[0-9a-f]{6}$/i.test(str)) return { hex: str.toLowerCase(), a: 1 };
+      return null;
+    }
+
+    // Resolve a custom property to { hex, a } — or null if it isn't a plain color
+    function resolve(name) {
+      const raw = getComputedStyle(html).getPropertyValue(name).trim();
+      if (SKIP.test(raw)) return null;
+      let str = raw;
+      if (/var\(/.test(raw)) { probe.style.color = `var(${name})`; str = getComputedStyle(probe).color; }
+      cx.fillStyle = '#010203';
+      cx.fillStyle = str;
+      const normalized = parseColor(cx.fillStyle);
+      if (normalized && !(cx.fillStyle === '#010203' && !/010203/.test(str))) return normalized;
+      // Last resort: let the browser compute it, then read a pixel
+      probe.style.color = `var(${name})`;
+      const computed = getComputedStyle(probe).color;
+      const p = parseColor(computed);
+      if (p) return p;
+      cx.clearRect(0, 0, 1, 1); cx.fillStyle = computed; cx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data;
+      return a ? { hex: '#' + hex2(r) + hex2(g) + hex2(b), a: +(a / 255).toFixed(2) } : null;
+    }
+
+    function toValue(hex, alpha) {
+      if (alpha >= 1) return hex;
+      const n = parseInt(hex.slice(1), 16);
+      return `rgb(${n >> 16} ${(n >> 8) & 255} ${n & 255} / ${+alpha.toFixed(2)})`;
+    }
+
+    /* ---------- Overrides ---------- */
+    const decls = (obj, indent) => Object.entries(obj).map(([k, v]) => `${indent}${k}: ${v};`).join('\n');
+
+    function buildOverrides() {
+      let out = '';
+      if (Object.keys(edits.light).length) {
+        out += `:root {\n${decls(edits.light, '  ')}\n}\n`;
+      }
+      if (Object.keys(edits.dark).length) {
+        out += `\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n${decls(edits.dark, '    ')}\n  }\n}\n`;
+        out += `\n:root[data-theme="dark"] {\n${decls(edits.dark, '  ')}\n}\n`;
+      }
+      return out;
+    }
+
+    function applyOverrides() {
+      overrideStyle.textContent = buildOverrides();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
+    }
+
+    /* ---------- Pickers ---------- */
+    const pickers = [];
+
+    function makePicker(name) {
+      const el = document.createElement('div');
+      el.className = 'picker';
+      el.innerHTML = `
+        <input type="color" aria-label="${name}">
+        <code title="${name}">${name}</code>
+        <input type="text" class="hex" spellcheck="false" maxlength="7" aria-label="${name} hex value">`;
+      const [color, , text] = el.children;
+      const set = hex => {
+        edits[mode()][name] = toValue(hex, parseFloat(el.dataset.alpha || '1'));
+        text.value = hex;
+        applyOverrides();
+        scheduleRefresh();
+      };
+      color.addEventListener('input', () => set(color.value));
+      text.addEventListener('change', () => {
+        let v = text.value.trim().replace(/^#?/, '#');
+        if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(c => c + c).join('');
+        if (/^#[0-9a-f]{6}$/i.test(v)) set(v.toLowerCase());
+        else text.value = color.value;
+      });
+      pickers.push({ name, el, color, text });
+      return el;
+    }
+
+    function buildPickers(names) {
+      const semantic = document.getElementById('semantic-pickers');
+      const palette = document.getElementById('palette-pickers');
+      const families = {};
+      names.forEach(name => {
+        const fam = name.match(/^--color-([a-z]+)-\d+$/);
+        if (fam) (families[fam[1]] ||= []).push(name);
+        else semantic.appendChild(makePicker(name));
+      });
+      Object.entries(families).forEach(([fam, list]) => {
+        const h = document.createElement('h5');
+        h.className = 'picker-family';
+        h.textContent = fam;
+        const grid = document.createElement('div');
+        grid.className = 'grid picker-grid';
+        list.forEach(n => grid.appendChild(makePicker(n)));
+        palette.append(h, grid);
+      });
+    }
+
+    function refresh() {
+      const m = mode();
+      document.getElementById('editing-mode').textContent = m;
+      for (const p of pickers) {
+        const c = resolve(p.name);
+        p.el.hidden = !c;
+        if (!c) continue;
+        p.el.dataset.alpha = c.a;
+        p.el.title = c.a < 1 ? `Has ${Math.round(c.a * 100)}% opacity — kept when you pick a new color` : '';
+        if (document.activeElement !== p.text) p.text.value = c.hex;
+        if (document.activeElement !== p.color) p.color.value = c.hex;
+        p.el.classList.toggle('changed', p.name in edits[m]);
+      }
+    }
+    let raf = 0;
+    const scheduleRefresh = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); };
+
+    new MutationObserver(scheduleRefresh).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleRefresh);
+
+    document.getElementById('reset-colors').addEventListener('click', () => {
+      if (!confirm('Reset all color edits (light and dark)?')) return;
+      const keep = Object.fromEntries(Object.entries(edits.light).filter(([k]) => !k.startsWith('--color-')));
+      edits = { light: keep, dark: {} };   // keep font edits
+      applyOverrides();
+      refresh();
+    });
+
+    /* ---------- Generate full stylesheet ---------- */
+    function findBlock(text, re) {
+      const m = re.exec(text);
+      if (!m) return null;
+      const open = text.indexOf('{', m.index);
+      let depth = 0;
+      for (let i = open; i < text.length; i++) {
+        if (text[i] === '{') depth++;
+        else if (text[i] === '}' && --depth === 0) return { open, close: i };
+      }
+      return null;
+    }
+
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // Replace (or add) declarations inside the block matched by `re`. Returns null if the block is missing.
+    function patchBlock(text, re, vars) {
+      const block = findBlock(text, re);
+      if (!block) return null;
+      let body = text.slice(block.open + 1, block.close);
+      const indent = (body.match(/\n([ \t]+)--/) || [, '  '])[1];
+      const added = [];
+      for (const [k, v] of Object.entries(vars)) {
+        const decl = new RegExp(`(?<![\\w-])(${esc(k)}\\s*:\\s*)[^;]+;`);
+        if (decl.test(body)) body = body.replace(decl, (_, pre) => `${pre}${v};`);
+        else added.push(`${indent}${k}: ${v};`);
+      }
+      if (added.length) body = body.replace(/\s*$/, `\n\n${indent}/* added by the token editor */\n${added.join('\n')}\n${indent.slice(2)}`);
+      return text.slice(0, block.open + 1) + body + text.slice(block.close);
+    }
+
+    function buildFullCss() {
+      let css = sourceCss;
+      const leftovers = { light: {}, dark: {} };
+      const steps = [
+        ['light', /(^|\n)[ \t]*:root[ \t]*\{/],
+        ['dark',  /:root:not\(\[data-theme=["']?light["']?\]\)\s*\{/],
+        ['dark',  /:root\[data-theme=["']?dark["']?\]\s*\{/],
+      ];
+      const darkHits = [];
+      for (const [m, re] of steps) {
+        if (!Object.keys(edits[m]).length) continue;
+        const patched = patchBlock(css, re, edits[m]);
+        if (patched) { css = patched; if (m === 'dark') darkHits.push(true); }
+        else if (m === 'light') leftovers.light = edits.light;
+      }
+      if (Object.keys(edits.dark).length && darkHits.length === 0) leftovers.dark = edits.dark;
+      const saved = edits; edits = leftovers;
+      const extra = buildOverrides();
+      edits = saved;
+      if (extra) css += `\n\n/* Token editor overrides (no matching :root block found) */\n${extra}`;
+      // @import must come before every rule: put it right after the file's opening comment
+      const imp = fontImport();
+      if (imp) {
+        const at = css.trimStart().startsWith('/*') ? css.indexOf('*/') + 2 : 0;
+        css = css.slice(0, at) + `\n\n/* Web fonts (added by the token editor) */\n${imp}` + css.slice(at);
+      }
+      return css;
+    }
+
+    /* ---------- Dialog ---------- */
+    const dialog = document.getElementById('css-dialog');
+    const output = document.getElementById('css-output');
+    const note = document.getElementById('css-note');
+    const copyStatus = document.getElementById('copy-status');
+    const viewButtons = dialog.querySelectorAll('[data-view]');
+
+    function renderOutput() {
+      const count = Object.keys(edits.light).length + Object.keys(edits.dark).length;
+      const overrides = buildOverrides();
+      const imp = fontImport();
+      const changes = overrides
+        ? (imp ? imp + '\n' : '') + overrides
+        : '/* Nothing changed yet. Use the color pickers and font switcher in the Tokens section. */\n';
+      viewButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+      viewButtons[0].disabled = !sourceCss;
+      if (view === 'full' && sourceCss) {
+        output.value = buildFullCss();
+        note.textContent = `Your complete starter.css with ${count} changed token${count === 1 ? '' : 's'} written into the :root blocks. Download it to replace your current file.`;
+      } else {
+        output.value = `/* starter.css: token overrides, generated ${new Date().toISOString().slice(0, 10)} */\n/* Load this after starter.css. Keep the @import at the very top. */\n\n` + changes;
+        note.textContent = sourceCss
+          ? 'Only the tokens you changed. Load this after starter.css.'
+          : 'This page was opened straight from disk, so the browser won’t let it read starter.css. You get the changed tokens only. For the full file, run “python3 -m http.server” in the starter-css folder and open http://localhost:8000.';
+      }
+      copyStatus.textContent = '';
+    }
+
+    async function openDialog() {
+      if (sourceCss === null) await loadSource();
+      if (!sourceCss) view = 'changes';
+      renderOutput();
+      dialog.showModal();
+    }
+
+    viewButtons.forEach(b => b.addEventListener('click', () => { view = b.dataset.view; renderOutput(); }));
+    dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+    document.getElementById('copy-css').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(output.value); }
+      catch { output.select(); document.execCommand('copy'); }
+      copyStatus.textContent = 'Copied!';
+    });
+
+    document.getElementById('download-css').addEventListener('click', () => {
+      const name = view === 'full' && sourceCss ? 'starter.css' : 'starter-overrides.css';
+      const url = URL.createObjectURL(new Blob([output.value], { type: 'text/css' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: name });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById('generate-css').addEventListener('click', openDialog);
+    document.getElementById('generate-css-2').addEventListener('click', openDialog);
+
+    /* ---------- Fonts ---------- */
+    const W = '300;400;500;600;700';   // default weights requested from Google Fonts
+    const FONT_GROUPS = [
+      { label: 'Sans-serif (Google)', fallback: 'var(--font-sans)', fonts: [
+        ['Inter'], ['Roboto'], ['Open Sans'], ['Lato', '300;400;700;900'], ['Montserrat'], ['Poppins'],
+        ['Source Sans 3'], ['Nunito'], ['Raleway'], ['Work Sans'], ['DM Sans'], ['Manrope'],
+        ['Plus Jakarta Sans'], ['IBM Plex Sans'], ['Figtree'], ['Outfit'], ['Geist'], ['Space Grotesk'] ] },
+      { label: 'Serif (Google)', fallback: 'var(--font-serif)', fonts: [
+        ['Merriweather', '300;400;700;900'], ['Playfair Display', '400;700;900'], ['Lora', '400;500;600;700'],
+        ['Libre Baskerville', '400;700'], ['EB Garamond', '400;500;600;700'], ['Crimson Pro'],
+        ['Source Serif 4'], ['Fraunces'], ['DM Serif Display', '400'] ] },
+      { label: 'Display (Google)', fallback: 'var(--font-sans)', fonts: [
+        ['Oswald'], ['Syne', '400;500;600;700;800'], ['Bebas Neue', '400'], ['Anton', '400'], ['Archivo Black', '400'] ] },
+      { label: 'Monospace (Google)', fallback: 'var(--font-mono)', fonts: [
+        ['JetBrains Mono'], ['Fira Code'], ['Source Code Pro'], ['IBM Plex Mono'], ['Roboto Mono'],
+        ['Space Mono', '400;700'], ['Geist Mono'] ] },
+    ];
+    const SYSTEM_FONTS = [
+      ['System sans-serif', 'var(--font-sans)'],
+      ['System serif', 'var(--font-serif)'],
+      ['System monospace', 'var(--font-mono)'],
+      ['Helvetica / Arial', '"Helvetica Neue", Helvetica, Arial, var(--font-sans)'],
+      ['Verdana', 'Verdana, Geneva, var(--font-sans)'],
+      ['Georgia', 'Georgia, var(--font-serif)'],
+      ['Times New Roman', '"Times New Roman", Times, var(--font-serif)'],
+      ['Courier New', '"Courier New", Courier, var(--font-mono)'],
+    ];
+    // CSS value -> Google Fonts family spec, e.g. '"Inter", var(--font-sans)' -> 'Inter:wght@300;400;...'
+    const GOOGLE = new Map();
+    const fontValue = (name, fallback) => `"${name}", ${fallback}`;
+    FONT_GROUPS.forEach(g => g.fonts.forEach(([name, w = W]) =>
+      GOOGLE.set(fontValue(name, g.fallback), `${name.replace(/ /g, '+')}:wght@${w}`)));
+    const valueOf = name => [...GOOGLE.keys()].find(v => v.startsWith(`"${name}",`));
+
+    const FONT_TARGETS = [
+      { token: '--font-body', label: 'Body font', preview: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. 0123456789',
+        style: 'font-family: var(--font-body); font-size: var(--text-base); font-weight: var(--weight-body); color: var(--color-text)' },
+      { token: '--font-heading', label: 'Heading font', preview: 'Beautiful headlines',
+        style: 'font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: var(--weight-heading); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight)' },
+      { token: '--font-code', label: 'Code font', preview: 'const add = (a, b) => a + b; // 0O 1lI {}[]',
+        style: 'font-family: var(--font-code); font-size: var(--text-sm)' },
+    ];
+    const WEIGHTS = [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']];
+    const FONT_TOKENS = [...FONT_TARGETS.map(t => t.token), '--weight-heading'];
+    const PAIRINGS = [
+      ['Inter', 'Inter', 'Inter only'],
+      ['Source Sans 3', 'Playfair Display', 'Playfair + Source Sans'],
+      ['Merriweather', 'Montserrat', 'Montserrat + Merriweather'],
+      ['IBM Plex Sans', 'Space Grotesk', 'Space Grotesk + Plex'],
+      ['Inter', 'Fraunces', 'Fraunces + Inter'],
+      ['Lato', 'Oswald', 'Oswald + Lato'],
+      ['Inter', 'Syne', 'Syne + Inter'],
+      ['Lora', 'Lora', 'Lora (editorial)'],
+      ['DM Sans', 'DM Serif Display', 'DM Serif + DM Sans'],
+    ];
+
+    function loadGoogleFont(value) {
+      const spec = GOOGLE.get(value);
+      if (!spec) return;
+      const id = 'gf-' + spec.split(':')[0];
+      if (document.getElementById(id)) return;
+      const link = Object.assign(document.createElement('link'), {
+        id, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${spec}&display=swap`,
+      });
+      document.head.appendChild(link);
+    }
+
+    // One combined @import for every Google font in use (or '' if none)
+    function fontImport() {
+      const specs = [...new Set(FONT_TOKENS.map(t => GOOGLE.get(edits.light[t])).filter(Boolean))];
+      return specs.length
+        ? `@import url("https://fonts.googleapis.com/css2?${specs.map(s => 'family=' + s).join('&')}&display=swap");\n`
+        : '';
+    }
+
+    const fontSelects = {};
+
+    function setToken(token, value) {
+      if (value) edits.light[token] = value;   // fonts aren't theme-specific → always the light :root
+      else delete edits.light[token];
+      loadGoogleFont(value);
+      if (fontSelects[token]) fontSelects[token].value = value || '';
+      applyOverrides();
+    }
+
+    function buildFontPickers() {
+      const wrap = document.getElementById('font-pickers');
+      const makeCard = (token, label, optionsHtml, preview, style) => {
+        const card = document.createElement('div');
+        card.className = 'card font-card';
+        const id = 'fs' + token;
+        card.innerHTML = `
+          <label for="${id}">${label} <code class="text-xs">${token}</code></label>
+          <select id="${id}">${optionsHtml}</select>
+          ${preview ? `<div class="font-preview" style="${style}">${preview}</div>` : ''}`;
+        const select = card.querySelector('select');
+        select.value = edits.light[token] || '';
+        select.addEventListener('change', () => setToken(token, select.value));
+        fontSelects[token] = select;
+        wrap.appendChild(card);
+      };
+      const escAttr = s => s.replace(/"/g, '&quot;');
+      const fontOptions =
+        `<option value="">Default (from starter.css)</option>` +
+        `<optgroup label="System / web-safe">${SYSTEM_FONTS.map(([n, v]) => `<option value="${escAttr(v)}">${n}</option>`).join('')}</optgroup>` +
+        FONT_GROUPS.map(g => `<optgroup label="${g.label}">${g.fonts.map(([n]) =>
+          `<option value="${escAttr(fontValue(n, g.fallback))}">${n}</option>`).join('')}</optgroup>`).join('');
+      FONT_TARGETS.forEach(t => makeCard(t.token, t.label, fontOptions, t.preview, t.style));
+      makeCard('--weight-heading', 'Heading weight',
+        `<option value="">Default (from starter.css)</option>` +
+        WEIGHTS.map(([w, n]) => `<option value="${w}">${w} · ${n}</option>`).join(''));
+
+      const pairs = document.getElementById('font-pairings');
+      PAIRINGS.forEach(([body, heading, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-neutral btn-sm';
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          setToken('--font-body', valueOf(body));
+          setToken('--font-heading', valueOf(heading));
+        });
+        pairs.appendChild(b);
+      });
+    }
+
+    document.getElementById('reset-fonts').addEventListener('click', () => {
+      FONT_TOKENS.forEach(t => setToken(t, ''));
+    });
+
+    /* ---------- Init ---------- */
+    async function loadSource() {
+      try {
+        const res = await fetch(CSS_LINK.href, { cache: 'no-store' });
+        if (!res.ok) throw new Error(res.status);
+        sourceCss = await res.text();
+      } catch { sourceCss = ''; }
+    }
+
+    function namesFromSource(text) {
+      const block = findBlock(text, /(^|\n)[ \t]*:root[ \t]*\{/);
+      if (!block) return [];
+      const body = text.slice(block.open, block.close);
+      return [...new Set([...body.matchAll(/(?<![\w-])(--color-[\w-]+)\s*:/g)].map(m => m[1]))];
+    }
+
+    (async () => {
+      applyOverrides();
+      FONT_TOKENS.forEach(t => loadGoogleFont(edits.light[t]));
+      buildFontPickers();
+      await loadSource();
+      const names = (sourceCss && namesFromSource(sourceCss).length) ? namesFromSource(sourceCss) : FALLBACK_NAMES;
+      buildPickers(names);
+      refresh();
+    })();
+  })();
+  </script>
+</body>
+</html>
